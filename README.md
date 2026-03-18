@@ -1,7 +1,5 @@
 # Conversational AI for Instant BI Dashboards
 
-A hackathon-ready prototype that converts plain-English business questions into interactive dashboards.
-
 ## What This Solves
 Non-technical users can ask questions in natural language and get immediate dashboard views without writing SQL or configuring BI tools.
 
@@ -9,6 +7,7 @@ Non-technical users can ask questions in natural language and get immediate dash
 - Natural language query input for dashboard generation
 - Automatic metric, aggregation, and chart selection
 - Interactive Plotly charts (bar, pie, grouped bar, heatmap, histogram)
+- Temporal-aware charting (line charts when uploaded datasets include date/time columns)
 - Follow-up conversation to refine filters ("chat with the dashboard")
 - Hallucination/limitation handling for unsupported fields
 - Data-format agnostic flow via CSV upload
@@ -35,6 +34,8 @@ Non-technical users can ask questions in natural language and get immediate dash
    ```
 3. (Optional) Configure Gemini:
    - Set environment variable `GEMINI_API_KEY`
+   - Optional model override: `GEMINI_MODEL` (default: `gemini-1.5-flash`)
+   - Never commit real secrets to git; use `.env` locally or `.streamlit/secrets.toml`
 4. Run app:
    ```bash
    streamlit run app.py
@@ -54,6 +55,18 @@ Non-technical users can ask questions in natural language and get immediate dash
    - Chooses chart types based on dimensions and renders Plotly visuals.
 6. Follow-up layer:
    - Parses additional prompts to modify filters and top-N in-place.
+
+## Problem Statement Coverage
+- Working prototype web app: Yes (Streamlit interface, interactive generated dashboard).
+- Natural language to charts/insights: Yes (Gemini planner + heuristic fallback).
+- Cohesive real-time dashboard: Yes (single-flow generation with KPIs + insights + chart set).
+- Follow-up questions bonus: Yes (filter and top-N updates from follow-up prompt).
+- Data format agnostic bonus: Yes (CSV upload support plus robust parsing fallback).
+
+## Known Limitation (Dataset-Specific)
+- The bundled dataset has no true date/quarter/region/product columns.
+- When those concepts are requested, the app warns instead of fabricating values.
+- If an uploaded dataset includes temporal columns, the app switches to trend-friendly line charts.
 
 ## Suggested Demo Queries (Progressively Complex)
 1. Basic:
