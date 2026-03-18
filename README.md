@@ -7,20 +7,25 @@ Non-technical users can ask questions in natural language and get immediate dash
 - Natural language query input for dashboard generation
 - Automatic metric, aggregation, and chart selection
 - Interactive Plotly charts (bar, pie, grouped bar, heatmap, histogram)
-- Temporal-aware charting (line charts when uploaded datasets include date/time columns)
+- Temporal-aware charting (automatic line/area charts when date or time columns are detected)
 - Follow-up conversation to refine filters ("chat with the dashboard")
 - Hallucination/limitation handling for unsupported fields
-- Data-format agnostic flow via CSV upload
+- SQL-backed execution path via in-memory SQLite for generated aggregations
+- Data-format agnostic flow via CSV, Excel, JSON, and Parquet upload
 - Optional Gemini integration for smarter planning
+- Optional FastAPI backend endpoint for API-style usage
 
 ## Tech Stack
 - Frontend + App Runtime: Streamlit
+- API Backend (optional): FastAPI
 - Data Processing: Pandas
+- Query Execution: SQLite (in-memory)
 - Visualization: Plotly
 - LLM (optional): Google Gemini API (google-generativeai)
 
 ## Project Structure
-- app.py: main app, NLP planning pipeline, chart rendering, follow-up filters
+- app.py: main app, NLP planning pipeline, SQL execution, chart rendering, follow-up filters
+- api.py: optional FastAPI endpoint for programmatic analysis
 - requirements.txt: dependencies
 - Customer Behaviour (Online vs Offline).csv: provided dataset
 - PRESENTATION_SCRIPT.md: ready 10-minute talk track and live demo flow
@@ -40,6 +45,10 @@ Non-technical users can ask questions in natural language and get immediate dash
    ```bash
    streamlit run app.py
    ```
+5. (Optional) Run backend API:
+   ```bash
+   uvicorn api:app --reload --port 8000
+   ```
 
 ## How It Works (Architecture)
 1. User enters a plain-English business prompt.
@@ -50,9 +59,9 @@ Non-technical users can ask questions in natural language and get immediate dash
    - Validates columns against actual schema.
    - Warns when requested concepts do not exist in data.
 4. Query engine:
-   - Applies filters and aggregation in Pandas.
+   - Applies filters in Pandas and executes aggregation through in-memory SQLite.
 5. Visualization engine:
-   - Chooses chart types based on dimensions and renders Plotly visuals.
+   - Chooses chart types based on dimensions and temporal detection, then renders Plotly visuals.
 6. Follow-up layer:
    - Parses additional prompts to modify filters and top-N in-place.
 
